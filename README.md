@@ -20,8 +20,8 @@ pip install -r requirements-dev.txt   # app, tests and formatter
 python src/app.py
 ```
 
-Requirements are split by purpose: `requirements.txt` is what the dashboard
-needs to run, `requirements-dev.txt` adds pytest, black and pre-commit, and
+Requirements are split by purpose: `src/requirements.txt` is what the dashboard
+needs to run (it is deployed with the app), `requirements-dev.txt` adds pytest, black and pre-commit, and
 `requirements-notebooks.txt` adds Jupyter for `notebooks/`.
 
 Then open <http://127.0.0.1:5050>. Debug mode is on, so saving a file reloads
@@ -33,10 +33,11 @@ they reach CI at all. See `CONTRIBUTING.md` for the full set of hooks.
 
 ## Configuration
 
-Five variables come from `.env` (copy `.env.example` and
+Six variables come from `.env` (copy `.env.example` and
 edit it; `.env` is gitignored):
 
-- `DASH_DEBUG` - the only setting with a security consequence: its debug console can run arbitrary Python for anyone who reaches it. Keep it `true` on your own laptop for hot reloading; set it `false` on anything anyone else can reach.
+- `DASH_DEBUG` - the only setting with a security consequence: its debug console can run arbitrary Python for anyone who reaches it. It defaults to `false`; set it `true` on your own laptop for hot reloading (`.env.example` does), and never on anything anyone else can reach.
+- `HOST` - which interface to listen on. Defaults to `0.0.0.0`, which the 4insight platform needs; `.env.example` sets `127.0.0.1` so your laptop does not expose the app (and its debug console) to the network.
 - `PORT` - which port to listen to. Defaults to 4insight's port (5050).
 - `MOCK_PLATFORM_HEADER` (and `MOCK_PLATFORM_SPACER`) - see "Fitting the
   4insight frame" below. 
@@ -50,6 +51,7 @@ src/
 ├── app.py            Dash shell: side navigation, mock 4insight header
 ├── theme.py          colours, type scale and the Plotly template
 ├── memory_log.py     dev aid: prints RSS memory usage, see LOG_MEMORY
+├── requirements.txt  runtime dependencies, deployed with the app
 ├── pages/
 │   ├── introduction.py  landing page: revision log AgGrid and a free-text notes box
 │   ├── data_table.py    example: an AgGrid over the sample data
@@ -59,6 +61,10 @@ src/
     ├── 4insight_logo.png
     └── sample_data.csv
 
+Only the contents of `src/` are deployed: zip them so `app.py` is at the root of
+the zip. Everything below is for development only.
+
+requirements-dev.txt, requirements-notebooks.txt   development-only dependencies
 notebooks/            any notebooks used for exploration, sandboxing. Outside the running app.
 tests/                pytest suite
 .github/              CI workflow + PR template

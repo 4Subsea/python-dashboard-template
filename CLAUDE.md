@@ -5,13 +5,13 @@ python-dashboard-template/
 │   ├── theme.py            # Colours, type scale and the Plotly template
 │   ├── memory_log.py       # Opt-in dev aid: prints RSS memory to the terminal, see LOG_MEMORY
 │   ├── assets/            # Static files (CSS, images, sample data)
+│   ├── requirements.txt   # Runtime dependencies, deployed with the app
 │   └── pages/             # One module per page, each with dash.register_page
 │       ├── introduction.py
 │       ├── data_table.py
 │       └── analytics.py
 ├── tests/                 # pytest suite
 ├── notebooks/             # ad-hoc exploration, outside the running app
-├── requirements.txt       # Python dependencies
 ├── requirements-dev.txt   # + pytest, black
 ├── requirements-notebooks.txt  # + Jupyter
 ├── .env.example           # The mock-header toggle, documented; copy to .env to override
@@ -21,13 +21,17 @@ python-dashboard-template/
 └── CLAUDE.md              # This file
 
 
+## Deployment
+- The contents of `src/` are zipped for 4insight Python Dashboards, so `app.py` and `requirements.txt` are both at the zip root. Keep everything the deployed app needs inside `src/`; `tests/`, `notebooks/`, `.github/` and config files are not deployed.
+- 4insight runs Python 3.13 and expects the app on port 5050.
+
 ## General Architecture
 - **Global Variables**: Never use global variables to store user-specific state. All mutable state must live in the client browser using `dcc.Store` or URL parameters.
 - **Dash Pages**: If Snapshot Engine is used, do not use Dash Pages; use callback routing instead to navigate between views. Otherwise, use `dash.page_registry`, keep all pages in a `pages/` directory, and register each page with `dash.register_page(__name__)`.
 - **App IDs**: Prefer descriptive IDs like `"sales-filter-dropdown"` over `"dropdown-1"`. IDs must be unique across the entire app, including all pages.
 - **Loading Data**: Load data inside callbacks, not at import time. Avoid `df = pd.read_csv(...)` at module level. Data loaded at startup won't refresh until the process restarts. Fetch or refresh data inside the callback that needs it, or use a layout function (`def serve_layout(): ...`) when the layout must be rebuilt on each page load.
 - **Server-side Filtering**: Filter, aggregate, and paginate data in Python before passing it to graphs or `AgGrid`. Only send the rows or points needed for the current view to the client.
-- **Pin Dependencies**: Specify minimum or exact versions for `dash`, `plotly`, and component libraries in `requirements.txt` to avoid breaking changes on deploy.
+- **Pin Dependencies**: Specify minimum or exact versions for `dash`, `plotly`, and component libraries in `src/requirements.txt` to avoid breaking changes on deploy.
 
 ## Callbacks
 - **Dataset Size**: Do not pass massive datasets through `dcc.Store` if they can be cached server-side. Use `dcc.Store` only for lightweight state (IDs, UI toggles, query filters) with a maximum of 5MB.

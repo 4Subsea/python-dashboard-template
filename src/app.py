@@ -4,6 +4,7 @@ This file is the top level, and contains the sidebar. Each page lives in
 pages/ and registers itself with dash.register_page, so adding a page means
 adding one file - plus updating EXPECTED_PAGES/CALLBACK_IDS in
 tests/test_app.py, which is the one thing that doesn't update itself.
+
 """
 
 import os
@@ -23,7 +24,8 @@ PAGE_TITLE = "Dashboard Template"
 load_dotenv(pathlib.Path(__file__).resolve().parents[1] / ".env", override=False)
 
 # Load environemnt variables into globals
-DASH_DEBUG = os.getenv("DASH_DEBUG", "true").strip().lower() == "true"
+DASH_DEBUG = os.getenv("DASH_DEBUG", "false").strip().lower() == "true"
+HOST = os.getenv("HOST", "0.0.0.0").strip() or "0.0.0.0"
 PORT = int((os.getenv("PORT", "5050") or "5050").strip())
 MOCK_PLATFORM_HEADER = int(os.getenv("MOCK_PLATFORM_HEADER", "0") or 0)
 MOCK_PLATFORM_SPACER = int(os.getenv("MOCK_PLATFORM_SPACER", "20") or 20)
@@ -135,5 +137,5 @@ def highlight_active_tab(pathname):
 
 
 if __name__ == "__main__":
-    # Run the app. Set DASH_DEBUG and PORT in .env to configure.
-    app.run(debug=DASH_DEBUG, port=PORT)
+    # Run the app. Set DASH_DEBUG, HOST and PORT in .env to configure.
+    app.run(debug=DASH_DEBUG, host="127.0.0.1", port=PORT)
