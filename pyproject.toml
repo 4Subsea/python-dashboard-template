@@ -4,7 +4,7 @@
 
 [tool.black]
 line-length = 100
-target-version = ["py312"]
+target-version = ["py313"]
 # Notebooks are formatted by hand. Without this, whether black touches them
 # depends on whether the jupyter extra happens to be installed, which makes CI
 # behave differently from a developer machine.

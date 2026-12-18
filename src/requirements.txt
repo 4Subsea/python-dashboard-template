@@ -1,5 +1,5 @@
 # What the dashboard needs to run.
-#   pip install -r requirements.txt
+#   pip install -r src/requirements.txt
 #
 # See requirements-dev.txt for tests and formatting, and
 # requirements-notebooks.txt for the notebooks.
